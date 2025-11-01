@@ -1,189 +1,289 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:olx_india/Utils/utils.dart';
+import 'package:olx_india/view/edit_user_profile/edit_user_profile_screen.dart';
+import 'package:olx_india/view/plan/plan_screen.dart';
+import 'package:provider/provider.dart';
+
+import '../../notification/notification_screen.dart';
+import '../../provider/api_provider.dart';
+import '../../provider/splash_screen_provider.dart';
+import '../../resources/Theme/theme_changer_provider.dart';
+import '../about_us_Screen.dart';
+import '../contactUsScreen.dart';
+import '../facs_screen.dart';
+import '../my_review_screen.dart';
+import '../refund_policy.dart';
+import '../term_and_condition_screen.dart';
+import '../trasition_history_screen.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({Key? key}) : super(key: key);
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+
+class _ProfileScreenState extends State<ProfileScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      final apiProvider = Provider.of<ApiProvider>(context, listen: false);
+      apiProvider.userDetails(); // ✅ Proper async call
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Profile Header
-              Container(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.teal[100],
-                      child: const Icon(
-                        Icons.person_outline,
-                        size: 35,
-                        color: Colors.teal,
-                      ),
-                    ),
-                    const SizedBox(width: 15),
-                    const Text(
-                      'Mohammad Zaid Alam',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    final themeProvider = Provider.of<ThemeChangerProvider>(context);
 
-              // Edit Profile Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00454F),
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+    return Scaffold(
+      body: SafeArea(
+        child: Consumer<ApiProvider>(
+          builder: (context, apiProvider, _) {
+            final user = apiProvider.userDetailsModel?.user;
+
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'My Profile',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                       ),
-                    ),
-                    child: const Text(
-                      'View and Edit Profile',
-                      style: TextStyle(color: Colors.white),
-                    ),
+                      IconButton(
+                        icon: const Icon(Icons.power_settings_new),
+                        onPressed: () {
+                          Utils.showAlertDialog(
+                            context: context,
+                            title: "Log Out",
+                            message: "Are you sure you want to Logout",
+                            onConfirm: () {
+                              Provider.of<SplashScreenProvider>(context, listen: false).logout(context);
+                            },
+                            cancelText: "Cancel",
+                            cancelColor: Colors.grey,
+                            onCancel: () {
+                              Get.back();
+                            },
+                          );
+                        },
+                      ),
+
+                    ],
                   ),
                 ),
-              ),
+                const Divider(height: 1),
 
-              // Progress Section
-              Container(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      '5 steps left',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: List.generate(
-                        6,
-                            (index) => Expanded(
-                          child: Container(
-                            height: 4,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(
-                              color: index == 0 ? Colors.amber : Colors.grey[300],
-                              borderRadius: BorderRadius.circular(2),
+                // Profile header
+                Consumer<ApiProvider>(
+                  builder: (context, provider, child) {
+                    final user = provider.userDetailsModel?.user;
+
+                    if (user == null) {
+                      return const Center(child: CircularProgressIndicator(
+                        color: Color(0xFF0097A7),
+                        strokeWidth: 3.0,
+                      ),);
+                    }
+
+                    return Container(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 30,
+                                backgroundColor: Colors.cyan.shade100,
+                                backgroundImage: NetworkImage("https://admire.net.in/"+user.userImage.toString()),
+                                child: Text(
+                                  user.name?.substring(0, 1).toUpperCase() ?? '',
+                                  style: const TextStyle(
+                                    fontSize: 30,
+                                    color: Colors.cyan,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.cyan,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white, width: 2),
+                                  ),
+                                  child: const Icon(Icons.edit, color: Colors.white, size: 16),
+                                ),
+                              )
+                            ],
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  user.name ?? 'No Name',
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  user.email ?? 'No Email',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
+                          IconButton(
+                            onPressed: () {
+                              Get.to(EditUserProfileScreen());
+                            },
+                            icon: const Icon(Icons.edit),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'We are built on trust. Help one another to get to know each other better.',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                    );
 
-              // Menu Items
-              _buildMenuItem(
-                icon: Icons.credit_card,
-                title: 'Buy Packages & My Orders',
-                subtitle: 'Packages, orders, billing and invoices',
-                onTap: () {},
-              ),
-              _buildMenuItem(
-                icon: Icons.settings,
-                title: 'Settings',
-                subtitle: 'Privacy and logout',
-                onTap: () {},
-              ),
-              _buildMenuItem(
-                icon: Icons.help_outline,
-                title: 'Help & Support',
-                subtitle: 'Help center and legal terms',
-                onTap: () {},
-              ),
-              _buildMenuItem(
-                icon: Icons.language,
-                title: 'Select Language / भाषा चुनें',
-                subtitle: 'English',
-                onTap: () {},
-              ),
-            ],
-          ),
+                  },
+                ),
+
+
+
+                // Rest of the menu items
+                Expanded(
+                  child: ListView(
+                    children: [
+                      InkWell(
+                          onTap: () {
+                            Get.to(PlanScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.video_library, 'My Plans')),
+                      InkWell(
+                          onTap: () {
+                            Get.to(TransactionHistoryScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.receipt_long, 'Transaction History')),
+                      InkWell(
+                          onTap: () {
+                            Get.to(MyReviewScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.people, 'My Reviews')),
+
+                      _buildToggleItem(
+                        context,
+                        Icons.dark_mode,
+                        'Dark Theme',
+                        value: themeProvider.isDarkMode,
+                        onChanged: (value) => themeProvider.toggleTheme(),
+                      ),
+                      InkWell(
+                          onTap: (){
+                            Get.to(NotificationScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.notifications, 'Notifications')),
+                      InkWell(
+                          onTap: () {
+                            Get.to(FAQsScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.help, 'FAQs')),
+
+                      InkWell(
+                        onTap: (){
+                          Get.to(ContactUsScreen());
+                        },
+                          child: _buildMenuItem(context, Icons.support_agent, 'Contact us')),
+                      InkWell(
+                          onTap: () {
+                            Get.to(RefundPolicyScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.info, 'Refund Policy')),
+                      InkWell(
+                          onTap: () {
+                            Get.to(AboutUsScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.info, 'Privacy Policy')),
+                      InkWell(
+                          onTap: () {
+                            Get.to(TermsAndConditionsScreen());
+                          },
+                          child: _buildMenuItem(context, Icons.info, 'Terms and Conditions')),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildMenuItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: Colors.grey[300]!,
-              width: 1,
-            ),
+  Widget _buildMenuItem(BuildContext context, IconData icon, String title) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.cyan.shade50,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: Colors.cyan,
           ),
         ),
-        child: Row(
-          children: [
-            Icon(icon, size: 24, color: const Color(0xFF00454F)),
-            const SizedBox(width: 15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: Colors.grey,
-            ),
-          ],
+        title: Text(title),
+        trailing: const Icon(Icons.chevron_right),
+        minLeadingWidth: 20,
+      ),
+    );
+  }
+
+  Widget _buildToggleItem(BuildContext context, IconData icon, String title,
+      {required bool value, required Function(bool) onChanged}) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.cyan.shade50,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: Colors.cyan,
+          ),
         ),
+        title: Text(title),
+        trailing: Switch(
+          value: value,
+          onChanged: onChanged,
+          activeColor: Colors.cyan,
+        ),
+        minLeadingWidth: 20,
       ),
     );
   }

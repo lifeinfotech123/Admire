@@ -1,0 +1,134 @@
+class FilterProductData {
+  String? status;
+  List<FilterProductDataProducts>? products;
+
+  FilterProductData({this.status, this.products});
+
+  FilterProductData.fromJson(Map<String, dynamic> json) {
+    status = json['status'];
+    if (json['products'] != null) {
+      products = <FilterProductDataProducts>[];
+      json['products'].forEach((v) {
+        products!.add(new FilterProductDataProducts.fromJson(v));
+      });
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['status'] = this.status;
+    if (this.products != null) {
+      data['products'] = this.products!.map((v) => v.toJson()).toList();
+    }
+    return data;
+  }
+}
+
+class FilterProductDataProducts {
+  int? id;
+  String? productId;
+  int? userId;
+  int? categoryId;
+  int? subCategoryId;
+  String? productTitle;
+  String? productSlugUrl;
+  String? productDescription;
+  int? productPrice;
+  String? thumbnailImage;
+  String? otherImages;
+  String? phoneNumber;
+  String? customFields;
+  int? stateId;
+  int? cityId;
+  int? isActive;
+  String? deletedAt;
+  String? createdAt;
+  String? updatedAt;
+  String? userName;
+  String? categoryName;
+  String? subCategoryName;
+  String? stateName;
+  String? cityName;
+
+  FilterProductDataProducts(
+      {this.id,
+        this.productId,
+        this.userId,
+        this.categoryId,
+        this.subCategoryId,
+        this.productTitle,
+        this.productSlugUrl,
+        this.productDescription,
+        this.productPrice,
+        this.thumbnailImage,
+        this.otherImages,
+        this.phoneNumber,
+        this.customFields,
+        this.stateId,
+        this.cityId,
+        this.isActive,
+        this.deletedAt,
+        this.createdAt,
+        this.updatedAt,
+        this.userName,
+        this.categoryName,
+        this.subCategoryName,
+        this.stateName,
+        this.cityName});
+
+  FilterProductDataProducts.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    productId = json['product_id'];
+    userId = json['user_id'];
+    categoryId = json['category_id'];
+    subCategoryId = json['sub_category_id'];
+    productTitle = json['product_title'];
+    productSlugUrl = json['product_slug_url'];
+    productDescription = json['product_description'];
+    productPrice = json['product_price'];
+    thumbnailImage = json['thumbnail_image'];
+    otherImages = json['other_images'];
+    phoneNumber = json['phone_number'];
+    customFields = json['custom_fields'];
+    stateId = json['state_id'];
+    cityId = json['city_id'];
+    isActive = json['is_active'];
+    deletedAt = json['deleted_at'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    userName = json['user_name'];
+    categoryName = json['category_name'];
+    subCategoryName = json['sub_category_name'];
+    stateName = json['state_name'];
+    cityName = json['city_name'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['product_id'] = this.productId;
+    data['user_id'] = this.userId;
+    data['category_id'] = this.categoryId;
+    data['sub_category_id'] = this.subCategoryId;
+    data['product_title'] = this.productTitle;
+    data['product_slug_url'] = this.productSlugUrl;
+    data['product_description'] = this.productDescription;
+    data['product_price'] = this.productPrice;
+    data['thumbnail_image'] = this.thumbnailImage;
+    data['other_images'] = this.otherImages;
+    data['phone_number'] = this.phoneNumber;
+    data['custom_fields'] = this.customFields;
+    data['state_id'] = this.stateId;
+    data['city_id'] = this.cityId;
+    data['is_active'] = this.isActive;
+    data['deleted_at'] = this.deletedAt;
+    data['created_at'] = this.createdAt;
+    data['updated_at'] = this.updatedAt;
+    data['user_name'] = this.userName;
+    data['category_name'] = this.categoryName;
+    data['sub_category_name'] = this.subCategoryName;
+    data['state_name'] = this.stateName;
+    data['city_name'] = this.cityName;
+    return data;
+  }
+}

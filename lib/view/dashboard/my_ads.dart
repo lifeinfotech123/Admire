@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart';
-
-import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:olx_india/view/category/my_ad_detail_screen.dart';
+import 'package:provider/provider.dart';
+import '../../provider/api_provider.dart';
 
 class MyAdsScreen extends StatefulWidget {
   const MyAdsScreen({super.key});
@@ -10,272 +12,234 @@ class MyAdsScreen extends StatefulWidget {
   State<MyAdsScreen> createState() => _MyAdsScreenState();
 }
 
-class _MyAdsScreenState extends State<MyAdsScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
+class _MyAdsScreenState extends State<MyAdsScreen> {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<ApiProvider>(context, listen: false).getMyAds();
+    });
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  Future<void> _refreshMyAds() async {
+    await Provider.of<ApiProvider>(context, listen: false).getMyAds();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
+        title: Text(
           'My Ads',
-          style: TextStyle(
-            color: Color(0xFF002F34),
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold,color: Colors.white),
         ),
+        backgroundColor: Colors.cyan,
+        elevation: theme.appBarTheme.elevation,
       ),
-      body: Column(
-        children: [
-          // TabBar
-          Container(
-            decoration: const BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: Colors.grey,
-                  width: 1,
-                ),
+      body: Consumer<ApiProvider>(
+        builder: (context, apiProvider, child) {
+          if (apiProvider.isLoading) {
+            return Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF0097A7),
+                strokeWidth: 3.0,
               ),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              indicatorColor: const Color(0xFF002F34),
-              indicatorWeight: 4,
-              labelColor: const Color(0xFF002F34),
-              unselectedLabelColor: Colors.grey,
-              labelStyle: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
-              tabs: const [
-                Tab(text: 'ADS'),
-                Tab(text: 'FAVOURITES'),
-              ],
-            ),
-          ),
+            );
+          }
 
-          // TabBarView
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                // ADS Tab
-                Column(
-                  children: [
-                    // Want to sell more? section
-                    Container(
-                      margin: const EdgeInsets.all(16),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  color: Colors.blue[100],
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Stack(
-                                  children: [
-                                    Center(
-                                      child: Icon(
-                                        Icons.hexagon,
-                                        size: 40,
-                                        color: Colors.blue[400],
-                                      ),
-                                    ),
-                                    const Center(
-                                      child: Icon(
-                                        Icons.attach_money,
-                                        size: 24,
-                                        color: Colors.yellow,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              const Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Want to sell more?',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF002F34),
-                                    ),
-                                  ),
-                                  Text(
-                                    'Post more Ads for less. Packages that\nhelp you save money.',
-                                    style: TextStyle(
-                                      color: Color(0xFF002F34),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () {},
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF002F34),
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: const Text('Show me packages'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+          final products = apiProvider.getMyAdsModel?.products;
 
-                    // Empty state
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'You haven\'t listed anything yet',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF002F34),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Let go of what you don\'t use anymore',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: () {},
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF002F34),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                child: const Text('Post'),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+          if (products == null || products.isEmpty) {
+            return _emptyAdsState(textTheme, theme);
+          }
 
-                // FAVOURITES Tab
-                Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'No favourites yet',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF002F34),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Items you like will appear here',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey[600],
-                        ),
+          return RefreshIndicator(
+            onRefresh: _refreshMyAds,
+            color: theme.primaryColor,
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              itemCount: products.length,
+              itemBuilder: (context, index) {
+                final ad = products[index];
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: theme.cardColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.brightness == Brightness.light
+                            ? Colors.grey.withOpacity(0.2)
+                            : Colors.black.withOpacity(0.3),
+                        spreadRadius: 1,
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  child: InkWell(
+                    onTap: () {
+                      Get.to(MyAdDetailScreen(
+                        productId: ad.productId.toString(),
+                        subCategoryId: ad.subCategoryId.toString(),
+                        mainProductId: ad.id.toString(),
+                      ));
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Left side image
+                        ClipRRect(
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(12),
+                            bottomLeft: Radius.circular(12),
+                          ),
+                          child: ad.thumbnailImage != null
+                              ? Image.network(
+                            "https://admire.net.in/${ad.thumbnailImage}",
+                            width: 140,
+                            height: 140,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: 140,
+                                height: 140,
+                                color: theme.brightness == Brightness.light
+                                    ? Colors.grey.shade200
+                                    : Colors.grey.shade800,
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  size: 40,
+                                  color: theme.brightness == Brightness.light
+                                      ? Colors.grey.shade400
+                                      : Colors.grey.shade600,
+                                ),
+                              );
+                            },
+                          )
+                              : Container(
+                            width: 140,
+                            height: 140,
+                            color: theme.brightness == Brightness.light
+                                ? Colors.grey.shade200
+                                : Colors.grey.shade800,
+                            child: Icon(
+                              Icons.image,
+                              size: 40,
+                              color: theme.brightness == Brightness.light
+                                  ? Colors.grey.shade400
+                                  : Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                        // Right side content
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Price and status
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      "₹${ad.productPrice?.toString() ?? '0.00'}",
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: Colors.cyan,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                // Title
+                                Text(
+                                  ad.productTitle ?? 'No Title',
+                                  style: textTheme.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  ad.productDescription ?? 'No Title',
+                                  style: textTheme.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
-          ),
-        ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _emptyAdsState(TextTheme textTheme, ThemeData theme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+                Icons.store_mall_directory_rounded,
+                size: 80,
+                color: theme.iconTheme.color?.withOpacity(0.4)
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'You haven\'t listed anything yet',
+              style: textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Let go of what you don\'t use anymore.',
+              style: textTheme.bodyMedium?.copyWith(
+                color: theme.brightness == Brightness.light
+                    ? Colors.grey.shade600
+                    : Colors.grey.shade400,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.post_add),
+              label: Text(
+                'Post an Ad',
+                style: textTheme.bodyLarge?.copyWith(
+                    color: theme.brightness == Brightness.light
+                        ? Colors.white
+                        : Colors.white
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.brightness == Brightness.light
+                    ?    Colors.cyan
+                    : theme.primaryColor,
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 28),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-
-// // Custom painter for the empty state icon
-// class EmptyStateIconPainter extends CustomPainter {
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     final Paint paint = Paint()
-//       ..style = PaintingStyle.fill;
-//
-//     // Draw bike
-//     paint.color = const Color(0xFF002F34);
-//     final Path bikePath = Path()
-//       ..moveTo(size.width * 0.4, size.height * 0.5)
-//       ..lineTo(size.width * 0.6, size.height * 0.5)
-//       ..lineTo(size.width * 0.7, size.height * 0.6)
-//       ..lineTo(size.width * 0.3, size.height * 0.6)
-//       ..close();
-//     canvas.drawPath(bikePath, paint);
-//
-//     // Draw house
-//     paint.color = Colors.yellow;
-//     final Path housePath = Path()
-//       ..moveTo(size.width * 0.2, size.height * 0.3)
-//       ..lineTo(size.width * 0.4, size.height * 0.2)
-//       ..lineTo(size.width * 0.6, size.height * 0.3)
-//       ..lineTo(size.width * 0.6, size.height * 0.4)
-//       ..lineTo(size.width * 0.2, size.height * 0.4)
-//       ..close();
-//     canvas.drawPath(housePath, paint);
-//
-//     // Draw box
-//     paint.color = Colors.cyan;
-//     canvas.drawRect(
-//       Rect.fromLTWH(
-//         size.width * 0.6,
-//         size.height * 0.3,
-//         size.width * 0.2,
-//         size.height * 0.2,
-//       ),
-//       paint,
-//     );
-//   }
-//
-//   @override
-//   bool shouldRepaint(CustomPainter oldDelegate) => false;
-// }

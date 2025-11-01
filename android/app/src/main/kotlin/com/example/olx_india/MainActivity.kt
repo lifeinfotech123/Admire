@@ -1,5 +1,8 @@
-package com.example.olx_india
+package com.admire.marketplace
 
 import io.flutter.embedding.android.FlutterActivity
 
-class MainActivity: FlutterActivity()
+
+
+class MainActivity: FlutterActivity() {
+}

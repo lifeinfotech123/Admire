@@ -1,22 +1,68 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:olx_india/components/main_app_button.dart';
+import 'package:olx_india/components/primary_button.dart';
+import 'package:olx_india/resources/ImageAssets/ImageAssets.dart';
+import 'package:olx_india/view/authentication/login_screen.dart';
+import 'package:olx_india/view/authentication/signUp_Screen.dart';
 import 'package:olx_india/view/dashboard/bottom_navigation_bar.dart';
-
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 class WelcomeScreen extends StatelessWidget {
   WelcomeScreen({super.key});
 
-  // final List<String> img = [
-  //   'https://images.pexels.com/photos/2781104/pexels-photo-2781104.jpeg?cs=srgb&dl=pexels-mkvisuals-2781104.jpg&fm=jpg',
-  //   'https://i.pinimg.com/236x/18/85/84/1885845cfbe5e7d34a3f445f61891ad3.jpg',
-  //   'https://i.pinimg.com/236x/70/ab/a1/70aba154be923b276e02dc85684d35c4.jpg',
-  // ];
+  final List<String> imagePaths = [
+    'assets/images/ad1.jpg',
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
+          // Background Carousel
+          Positioned.fill(
+            child: CarouselSlider(
+              options: CarouselOptions(
+                height: MediaQuery.of(context).size.height,
+                viewportFraction: 1.0,
+                enlargeCenterPage: false,
+                autoPlay: true,
+                autoPlayInterval: const Duration(seconds: 5),
+                autoPlayAnimationDuration: const Duration(milliseconds: 800),
+                autoPlayCurve: Curves.fastOutSlowIn,
+              ),
+              items: imagePaths.map((imagePath) {
+                return Builder(
+                  builder: (BuildContext context) {
+                    return Container(
+                      width: MediaQuery.of(context).size.width,
+                      decoration: BoxDecoration(
+                        image: DecorationImage(
+                          image: AssetImage(imagePath),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.2),
+                              Colors.black.withOpacity(0.7),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }).toList(),
+            ),
+          ),
 
           // Content
           SafeArea(
@@ -37,57 +83,18 @@ class WelcomeScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  ElevatedButton(
+                  MainAppButton(
                     onPressed: () {
-                      Get.to(AppBottomNavigationBar());
+                      Get.to(LoginScreen());
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.pink,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: const Text(
-                      'Login SigUP',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    title: "Login",
                   ),
                   const SizedBox(height: 10),
-                  ElevatedButton(
+                  PrimaryButton(
+                    title: "SignUp",
                     onPressed: () {
-                      Get.to(AppBottomNavigationBar());
+                      Get.to(SignUp());
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.pinkAccent,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: const Text(
-                      'SigUP',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: () {},
-                    child: const Text(
-                      'Have an Invite Code?',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 32),
                 ],

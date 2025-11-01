@@ -1,261 +1,337 @@
 import 'package:flutter/material.dart';
 import 'package:olx_india/view/dashboard/chat_screen.dart';
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class ChatListScreen extends StatelessWidget {
+import '../../provider/api_provider.dart';
+
+class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
 
   @override
+  _ChatListScreenState createState() => _ChatListScreenState();
+}
+
+class _ChatListScreenState extends State<ChatListScreen> {
+  String userId = '';
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<ApiProvider>(context, listen: false).fetchChatProfiles();
+    });
+    _initialize();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initialize() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      userId = prefs.getInt('user_id').toString() ?? '';
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: Colors.grey[50],
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          title: const Text(
-            'Messages',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 28,
-              color: Color(0xFF1E1E1E),
-              letterSpacing: -0.5,
-            ),
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: Colors.cyan.shade600,
+        title: const Text(
+          'Messages',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
+            color: Colors.white,
           ),
-          elevation: 0,
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(80),
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: TabBar(
-                padding: const EdgeInsets.all(5),
-                indicator: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(25),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+        ),
+
+      ),
+
+      body: Consumer<ApiProvider>(
+        builder: (context, apiProvider, child) {
+          if (apiProvider.isLoading) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    color: Color(0xFF0097A7),
+                    strokeWidth: 3.0,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Loading conversations...',
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 16,
                     ),
-                  ],
-                ),
-                labelColor: const Color(0xFF246BFD),
-                unselectedLabelColor: Colors.grey[600],
-                labelStyle: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-                unselectedLabelStyle: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 15,
-                  color: Colors.grey[600],
-                ),
-                tabs: [
-                  _buildTab(Icons.all_inbox, 'All'),
-                  _buildTab(Icons.shopping_cart, 'Buying'),
-                  _buildTab(Icons.store, 'Selling'),
+                  ),
                 ],
               ),
-            ),
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            _buildChatList(10, isAll: true),
-            _buildChatList(5, isBuying: true),
-            _buildChatList(5, isSelling: true),
-          ],
-        ),
-      ),
-    );
-  }
+            );
+          }
 
-  Widget _buildTab(IconData icon, String text) {
-    return Tab(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20),
-            const SizedBox(width: 8),
-            Flexible( // Added Flexible to prevent overflow
-              child: Text(
-                text,
-
+          if (apiProvider.chatProfiles.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.chat_bubble_outline,
+                    size: 80,
+                    color: Colors.grey.shade400,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'No conversations yet',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Start a new chat to connect',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
               ),
+            );
+          }
+
+          return RefreshIndicator(
+            color: Colors.cyan.shade600,
+            onRefresh: () async {
+              await apiProvider.fetchChatProfiles();
+            },
+            child: ListView.separated(
+              controller: _scrollController,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: apiProvider.chatProfiles.length,
+              separatorBuilder: (context, index) => Divider(
+                height: 1,
+                indent: 82,
+                endIndent: 20,
+                color: Colors.grey.shade200,
+              ),
+              itemBuilder: (context, index) {
+                final profile = apiProvider.chatProfiles[index];
+                // Generate a consistent color based on the profile name
+                final avatarColor = _generateAvatarColor(profile.name);
+
+                // Format the time to be more readable
+                final String formattedTime = _formatTimeString(profile.latestMessageTime);
+
+                // Extract message preview
+                final String lastMessage = _getLastMessagePreview(profile.latestMessageTime);
+
+                return _buildChatTile(
+                  context: context,
+                  name: profile.name,
+                  lastMessage: lastMessage,
+                  time: formattedTime,
+                  avatarColor: avatarColor,
+                  onTap: () {
+                    Get.to(
+                          () => ChatScreen(
+                        senderId: userId,
+                        receiverId:profile.id.toString(),
+                        receiverName: profile.name,
+                      ),
+                      transition: Transition.rightToLeft,
+                      duration: const Duration(milliseconds: 300),
+                    );
+                  },
+                  hasUnread: index % 3 == 0, // Mock unread messages for demo
+                );
+              },
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-
-  Widget _buildChatList(int itemCount, {bool isAll = false, bool isBuying = false, bool isSelling = false}) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      itemCount: itemCount,
-      itemBuilder: (context, index) {
-        return _buildChatTile(
-          name: isAll ? 'User ${index + 1}' : (isBuying ? 'Seller ${index + 1}' : 'Buyer ${index + 1}'),
-          lastMessage: _getLastMessage(isAll, isBuying, isSelling, index),
-          time: _getTime(index),
-          unreadCount: index % 3,
-          isBuying: isBuying,
-          isSelling: isSelling,
-          avatarColor: _getAvatarColor(index),
-        );
-      },
-    );
-  }
-
-  String _getLastMessage(bool isAll, bool isBuying, bool isSelling, int index) {
-    if (isBuying) return 'Hey! Is the item still available?';
-    if (isSelling) return 'I\'m interested in your product...';
-    return 'Last message from conversation ${index + 1}';
-  }
-
-  String _getTime(int index) {
-    final hour = (index % 12) + 1;
-    final minute = (index * 7) % 60;
-    return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}';
-  }
-
-  Color _getAvatarColor(int index) {
-    final colors = [
-      const Color(0xFF246BFD),
-      const Color(0xFF4CAF50),
-      const Color(0xFFFFA726),
-      const Color(0xFFE91E63),
-      const Color(0xFF9C27B0),
+  // Helper method to generate a consistent color based on name
+  Color _generateAvatarColor(String name) {
+    final List<Color> colors = [
+      Colors.deepPurple,
+      Colors.indigo,
+      Colors.blue,
+      Colors.teal,
+      Colors.green,
+      Colors.amber,
+      Colors.orange,
+      Colors.pink,
     ];
-    return colors[index % colors.length];
+
+    int hash = name.codeUnits.fold(0, (prev, element) => prev + element);
+    return colors[hash % colors.length];
+  }
+
+  // Helper method to format time string
+  String _formatTimeString(String timeString) {
+    try {
+      // Assuming timeString is in a format like "2023-06-15 14:30:00"
+      final parts = timeString.split(' ');
+      if (parts.length >= 2) {
+        final timePart = parts[1];
+        final hourMinute = timePart.substring(0, 5); // Extract "14:30"
+        return hourMinute;
+      }
+      return timeString;
+    } catch (e) {
+      return timeString;
+    }
+  }
+
+  // Helper method to extract message preview
+  String _getLastMessagePreview(String timeString) {
+    // In a real app, you would get the actual message
+    // This is just a placeholder
+    return 'Tap to view conversation history';
   }
 
   Widget _buildChatTile({
+    required BuildContext context,
     required String name,
     required String lastMessage,
     required String time,
     required Color avatarColor,
-    int unreadCount = 0,
-    bool isBuying = false,
-    bool isSelling = false,
+    required VoidCallback onTap,
+    bool hasUnread = false,
   }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ListTile(
-        onTap: () => Get.to(() => const ChatScreen()),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        leading: CircleAvatar(
-          radius: 28,
-          backgroundColor: avatarColor.withOpacity(0.2),
-          child: Text(
-            name[0],
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: avatarColor,
-            ),
-          ),
-        ),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: Color(0xFF1E1E1E),
-                ),
-              ),
-            ),
-            if (isBuying || isSelling)
-              _buildStatusBadge(isBuying),
-          ],
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            lastMessage,
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 14,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              time,
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 12,
-              ),
-            ),
-            if (unreadCount > 0) ...[
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF246BFD),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  unreadCount.toString(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+    return Card(
+      color: Colors.cyan.shade100,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      elevation: 0.5,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            leading: Stack(
+              children: [
+                Hero(
+                  tag: 'avatar_$name',
+                  child: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: avatarColor.withOpacity(0.2),
+                    child: Text(
+                      name[0].toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: avatarColor,
+                      ),
+                    ),
                   ),
                 ),
+                if (hasUnread)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            title: Text(
+              name,
+              style: TextStyle(
+                fontWeight: hasUnread ? FontWeight.bold : FontWeight.w600,
+                fontSize: 17,
               ),
-            ],
-          ],
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                lastMessage,
+                style: TextStyle(
+                  color: hasUnread ? Colors.black87 : Colors.grey.shade600,
+                  fontWeight: hasUnread ? FontWeight.w500 : FontWeight.normal,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            trailing: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  time,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: hasUnread ? Colors.cyan.shade700 : Colors.grey.shade500,
+                    fontWeight: hasUnread ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (hasUnread)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.cyan.shade600,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Text(
+                      'New',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildStatusBadge(bool isBuying) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      margin: const EdgeInsets.only(left: 8),
-      decoration: BoxDecoration(
-        color: isBuying ? const Color(0xFFE3F2FD) : const Color(0xFFE8F5E9),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        isBuying ? 'Buying' : 'Selling',
-        style: TextStyle(
-          color: isBuying ? const Color(0xFF246BFD) : const Color(0xFF4CAF50),
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+class ChatProfile {
+  final int id;
+  final String name;
+  final String? userImage;
+  final String latestMessageTime;
+
+  ChatProfile({required this.id, required this.name, this.userImage, required this.latestMessageTime});
+
+  factory ChatProfile.fromJson(Map<String, dynamic> json) {
+    return ChatProfile(
+      id: json['id'],
+      name: json['name'],
+      userImage: json['user_image'],
+      latestMessageTime: json['latest_message_time'],
     );
   }
 }

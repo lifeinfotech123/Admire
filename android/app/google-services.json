@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "29128612415",
+    "project_id": "admireapp-ff43b",
+    "storage_bucket": "admireapp-ff43b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:29128612415:android:97b6e4f75766e1b590f68a",
+        "android_client_info": {
+          "package_name": "com.admire.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfn0mcaFpu6dGPAQkGMUDIgxAbVUtuq4Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:29128612415:android:5ad8fe60cb8bc41a90f68a",
+        "android_client_info": {
+          "package_name": "com.admire.marketplace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfn0mcaFpu6dGPAQkGMUDIgxAbVUtuq4Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:29128612415:android:d4da267f99ea9afc90f68a",
+        "android_client_info": {
+          "package_name": "com.example.olx_india"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfn0mcaFpu6dGPAQkGMUDIgxAbVUtuq4Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
